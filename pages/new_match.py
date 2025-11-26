@@ -10,36 +10,54 @@ current_teams = ["1:11", "Starý Abstinující Smažky", "Tejden Nemytej Tubus",
 def new_match_page():
 
     ui.add_head_html("""
-    <style>
-    /* Default (not selected) */
-    .custom-select .q-field__native,
-    .custom-select .q-item__label {
-        color: white !important;
-    }
+<style>
+/* Input field (default) */
+.custom-select .q-field__native,
+.custom-select .q-item__label {
+    color: white !important;
+}
 
-    /* When dropdown is opened or element is focused */
-    .custom-select.q-field--focused .q-field__native,
-    .custom-select.q-field--focused .q-item__label,
-    .custom-select.q-field--highlighted .q-field__native {
-        color: black !important;
-    }
+/* Input field when focused/opened */
+.custom-select.q-field--focused .q-field__native,
+.custom-select.q-field--focused .q-item__label,
+.custom-select.q-field--highlighted .q-field__native {
+    color: white !important;  /* keep text readable on dark field */
+}
 
-    /* Dropdown menu background so black text is visible */
-    .q-menu .q-item {
-        color: black !important;
-    }
-    </style>
+/* Dropdown menu */
+.q-menu {
+    background-color: white !important;  /* white menu background */
+}
+
+/* Items inside dropdown */
+.q-menu .q-item__label {
+    color: black !important;  /* black text in dropdown */
+}
+
+/* Highlighted item in dropdown */
+.q-item.q-item--active,
+.q-item:hover {
+    background-color: #FF7F11 !important;  /* LAN-party highlight */
+    color: black !important;
+}
+</style>
+
     """)
 
 
     # Dark background for whole page
     ui.query('body').style('background-color: #0A0A0F; color: white;')
 
-    # Title
-    ui.label('🎮 Nový zápas').classes(
-        'text-5xl font-extrabold mb-8 text-center '
-        'text-[#FF7F11] drop-shadow-[0_0_12px_#FF7F11]'
-    )
+        # --- CENTERED HEADER ---
+    with ui.column().classes('w-full items-center justify-center mt-10 mb-8'):
+        ui.label('🎮 Nový zápas 🎮').classes(
+            'text-5xl font-extrabold text-[#FF7F11] '
+            'drop-shadow-[0_0_15px_#FF7F11] text-center'
+        )
+
+
+
+
 
     # Main container
     with ui.column().classes('gap-6 w-full max-w-4xl mx-auto px-6'):
@@ -70,7 +88,6 @@ def new_match_page():
         with ui.row().classes('gap-4 w-full'):
             team1 = ui.select(
                 current_teams,
-                label='Tým 1',
                 value=current_teams[0]
             ).props('outlined').classes(
                 'custom-select w-full bg-[#13131A] text-white border border-[#30303F] '
@@ -79,7 +96,6 @@ def new_match_page():
 
             team2 = ui.select(
                 current_teams,
-                label='Tým 2',
                 value=current_teams[0]
             ).props('outlined').classes(
                 'custom-select w-full bg-[#13131A] text-white border border-[#30303F] '
@@ -108,24 +124,24 @@ def new_match_page():
             t1 = team1.value
             t2 = team2.value
 
-            try:
-                v1 = float(p1.value)
-                v2 = float(p2.value)
-            except Exception:
-                notify_error('Zadej body pro oba týmy (0, 0.5, 1, 2).')
-                return
+            # try:
+            #     v1 = float(p1.value)
+            #     v2 = float(p2.value)
+            # except Exception:
+            #     notify_error('Zadej body pro oba týmy (0, 0.5, 1, 2).')
+            #     return
 
             if not g or not ip or not t1 or not t2 or t1 == t2:
                 notify_error('Vyplň všechny údaje a různé týmy.')
                 return
 
-            add_match(g, ip, t1, t2, v1, v2)
+            add_match(g, ip, t1, t2, 0,0)
             notify_success('Výsledek uložen.')
 
         # BUTTONS
         with ui.row().classes('gap-6 mt-6 justify-center'):
 
-            ui.button('🚀 Potvrdit výsledek', on_click=submit).classes(
+            ui.button('Vytvořit zápas', on_click=submit).classes(
                 'bg-[#FF7F11] hover:bg-[#FF9F31] text-black font-extrabold '
                 'px-6 py-3 rounded-lg text-lg shadow-[0_0_15px_#FF7F11] '
                 'hover:shadow-[0_0_25px_#FF7F11] transition-all duration-200'
